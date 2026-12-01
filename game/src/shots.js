@@ -106,9 +106,9 @@ export function stageShot(name, seed) {
   let mode = 'play';
 
   // A few days of exploring.
-  for (let i = 0; i < 60; i += 1) {
-    const a = (i / 60) * Math.PI * 2;
-    const r = 260 + (i % 7) * 70;
+  for (let i = 0; i < 120; i += 1) {
+    const a = (i / 120) * Math.PI * 2 * 3;
+    const r = 260 + (i % 11) * 110;
     const keep = { x: p.x, y: p.y };
     p.x = keep.x + Math.cos(a) * r; p.y = keep.y + Math.sin(a) * r;
     revealAround(game);
@@ -222,7 +222,7 @@ export function stageShot(name, seed) {
     settleCamera(game, 60, 10);
   } else if (name === 'dusk') {
     clearCamp(game, 3);
-    game.cycle.day = 2; game.cycle.t = 0.655;
+    game.cycle.day = 2; game.cycle.t = 0.675;
     game.weather.kind = 'rain'; game.weather.rain = 0.45; game.weather.wind = 0.5; game.weather.timer = 200;
     const hearth = build(game, 'campfire', 1, 0);
     hearth.fuel = 80;
