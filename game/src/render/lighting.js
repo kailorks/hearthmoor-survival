@@ -14,6 +14,24 @@ function shadeLayer() {
   return shade;
 }
 
+/** Pale moths that loop around every hearth and torch after dark. */
+function drawMoths(ctx, lights, origin, time, dark) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = `rgba(255, 236, 200, ${0.5 * dark})`;
+  for (const l of lights) {
+    if (!l.flicker) continue;
+    for (let i = 0; i < 5; i += 1) {
+      const a = time * (1.3 + i * 0.37) + i * 2.1;
+      const r = 18 + i * 9 + Math.sin(time * 3 + i) * 6;
+      const x = l.x - origin.x + Math.cos(a) * r;
+      const y = l.y - origin.y - 14 + Math.sin(a * 1.7) * r * 0.5;
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+  ctx.restore();
+}
+
 export function drawLighting(ctx, game, lights, origin, time) {
   const dark = Math.min(1, darkness(game.cycle) + game.weather.rain * 0.22 + game.weather.mist * 0.1);
   const gold = goldenHour(game.cycle);
@@ -71,6 +89,8 @@ export function drawLighting(ctx, game, lights, origin, time) {
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
   ctx.restore();
+
+  if (dark > 0.4) drawMoths(ctx, lights, origin, time, dark);
 
   if (game.weather.flash > 0) {
     ctx.fillStyle = `rgba(220, 230, 255, ${game.weather.flash * 0.55})`;

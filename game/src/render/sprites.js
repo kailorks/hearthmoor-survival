@@ -1,6 +1,6 @@
 // Hand-drawn (in code) sprites: the Warden, the moor's creatures, its plants and stones, what the Warden builds,
 // and the item icons the HUD shares with the world.
-import { TILE } from '../config.js';
+import { TILE, LIGHT } from '../config.js';
 import { ITEMS } from '../world/items.js';
 
 const TAU = Math.PI * 2;
@@ -468,6 +468,7 @@ function drawHearth(ctx, s, x, y, time) {
   }
   ctx.fillStyle = '#6b4526';
   ctx.save(); ctx.translate(x, y + 2); ctx.rotate(0.5); ctx.fillRect(-10, -2.5, 20, 5); ctx.rotate(-1); ctx.fillRect(-10, -2.5, 20, 5); ctx.restore();
+  fuelGauge(ctx, x, y - 30, s.fuel / LIGHT.campfireFuelMax);
   if (s.fuel > 0) {
     const size = 5 + Math.min(1, s.fuel / 40) * 6;
     flame(ctx, x - 3, y + 1, size * 0.7, time + 1.3);
@@ -477,6 +478,14 @@ function drawHearth(ctx, s, x, y, time) {
     ctx.fillStyle = '#555';
     ctx.fillRect(x - 4, y - 1, 8, 3);
   }
+}
+
+/** A small ember gauge over a hearth: how long it will burn. */
+function fuelGauge(ctx, x, y, frac) {
+  ctx.fillStyle = 'rgba(20, 14, 10, 0.75)';
+  ctx.fillRect(x - 13, y, 26, 5);
+  ctx.fillStyle = frac > 0.3 ? '#ff9a3c' : '#ff5a3c';
+  ctx.fillRect(x - 12, y + 1, 24 * Math.max(0, Math.min(1, frac)), 3);
 }
 
 function drawPalisade(ctx, x, y) {

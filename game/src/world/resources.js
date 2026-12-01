@@ -4,7 +4,7 @@ export const RESOURCE_KINDS = {
   pine: { name: 'Pine', hp: 6, tool: 'chop', solid: true, yields: [['wood', 3, 4]], becomes: 'stump', regrow: 0 },
   stump: { name: 'Stump', hp: 3, tool: 'chop', solid: false, yields: [['wood', 1, 1]], becomes: null, regrow: 0 },
   boulder: { name: 'Granite boulder', hp: 9, tool: 'mine', solid: true, yields: [['stone', 3, 4], ['flint', 0, 1]], becomes: null, regrow: 0 },
-  pebbles: { name: 'Loose stones', hp: 1, tool: 'hand', solid: false, yields: [['stone', 1, 2]], becomes: null, regrow: 0 },
+  pebbles: { name: 'Loose stones', hp: 1, tool: 'hand', solid: false, yields: [['stone', 1, 2], ['flint', 0, 1]], becomes: null, regrow: 0 },
   flintbed: { name: 'Flint nodules', hp: 1, tool: 'hand', solid: false, yields: [['flint', 1, 2]], becomes: null, regrow: 0 },
   bilberry: { name: 'Bilberry bush', hp: 1, tool: 'hand', solid: false, yields: [['berries', 2, 3]], becomes: 'bilberryBare', regrow: 0 },
   bilberryBare: { name: 'Picked bush', hp: 99, tool: 'none', solid: false, yields: [], becomes: null, regrow: 70, regrowsTo: 'bilberry' },

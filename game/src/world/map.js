@@ -30,18 +30,20 @@ function scatterResources(map, seed) {
       const clump = fractalNoise(tx / 7, ty / 7, seed + 99, 2);
       let kind = null;
       if (tile === T.PINEWOOD) {
-        if (r < 0.26 + clump * 0.12) kind = 'pine';
-        else if (r < 0.3) kind = 'glowcap';
-        else if (r < 0.33) kind = 'bilberry';
+        if (r > 0.955) kind = 'glowcap';
+        else if (r > 0.92) kind = 'bilberry';
+        else if (r > 0.9) kind = 'sedge';
+        else if (r < 0.24 + clump * 0.12) kind = 'pine';
       } else if (tile === T.MOOR) {
         if (r < 0.035 * clump * 2) kind = 'pine';
         else if (r < 0.06) kind = 'bilberry';
         else if (r < 0.08) kind = 'pebbles';
-        else if (r < 0.095) kind = 'sedge';
+        else if (r < 0.12) kind = 'sedge';
       } else if (tile === T.HEATH) {
         if (r < 0.07) kind = 'bilberry';
         else if (r < 0.09) kind = 'pebbles';
         else if (r < 0.1) kind = 'boulder';
+        else if (r < 0.12) kind = 'sedge';
       } else if (tile === T.TOR) {
         if (r < 0.07 + clump * 0.05) kind = 'boulder';
         else if (r < 0.15) kind = 'pebbles';

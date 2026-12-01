@@ -126,10 +126,20 @@ export function stageShot(name, seed) {
       const h3 = place(game, 'hound', -300, 60);
       const maw = place(game, 'maw', -300, 120);
       for (const h of [h1, h2, h3]) if (h) h.orbit = 1;
+      const far = createCreature('hound', p.x + 600, p.y + 60);
+      far.spawnFade = 1;
+      game.creatures.push(far);
       run(game, fakeInput(mouse.x, mouse.y), 0.6);
       if (h1) { h1.x = p.x + 205; h1.y = p.y - 40; h1.facing = -1; }
       if (h2) { h2.x = p.x + 175; h2.y = p.y + 95; h2.facing = -1; }
       if (maw) { maw.x = p.x - 20; maw.y = p.y + 135; maw.facing = 1; }
+      if (far) { far.x = p.x + 560; far.y = p.y - 200; }
+      spawnDrop(game, 'wood', 2, p.x - 50, p.y - 30);
+      spawnDrop(game, 'stone', 1, p.x - 70, p.y + 10);
+      run(game, fakeInput(mouse.x, mouse.y), 0.1);
+      floatText(game.feedback, p.x - 10, p.y - 40, '+2 Pine log', '#fff3c4', 15);
+      for (const h of [h1, h2]) if (h) h.facing = -1;
+      far.x = p.x + 600; far.y = p.y + 60;
       p.swing = 0.55; p.swingAngle = 0;
       floatText(game.feedback, p.x + 190, p.y - 70, '26', '#ffe9a8', 17);
       burst(game.feedback, p.x + 200, p.y - 45, '#8f6cf0', 10, 120, 0.6, 3);

@@ -53,6 +53,13 @@ export function secondsToDusk(cycle) {
   return (DAY.dusk - cycle.t) * DAY.length;
 }
 
+/** Seconds until dawn, or null by day. */
+export function secondsToDawn(cycle) {
+  if (!isNight(cycle)) return null;
+  const left = cycle.t >= DAY.dusk ? 1 - cycle.t + DAY.dawn : DAY.dawn - cycle.t;
+  return left * DAY.length;
+}
+
 /** The ambient night colour, bluer as it deepens. */
 export function nightColour(cycle) {
   const d = darkness(cycle);

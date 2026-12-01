@@ -5,7 +5,7 @@ import { ITEMS } from '../world/items.js';
 import { RESOURCE_KINDS } from '../world/resources.js';
 import { STRUCTURE_KINDS } from '../world/structures.js';
 import { CREATURE_KINDS } from '../entities/creatures.js';
-import { phaseName, secondsToDusk, isNight } from '../systems/daycycle.js';
+import { phaseName, secondsToDusk, secondsToDawn, isNight } from '../systems/daycycle.js';
 import { weatherLabel } from '../systems/weather.js';
 import { drawItemIcon, flame } from './sprites.js';
 import { drawMinimap } from './minimap.js';
@@ -15,7 +15,6 @@ import { panel, outlinedText, FONT } from './hudStyle.js';
 const TAU = Math.PI * 2;
 
 export function drawHud(ctx, game, mouse, origin, time) {
-  drawThreatArrows(ctx, game, origin, time);
   drawTargetInfo(ctx, game, origin, mouse);
   drawVitals(ctx, game, time);
   drawSkyDial(ctx, game, time);
@@ -24,6 +23,7 @@ export function drawHud(ctx, game, mouse, origin, time) {
   drawLog(ctx, game);
   if (game.ui.craftOpen) drawCraftPanel(ctx, game, mouse, time);
   drawHints(ctx, game);
+  drawThreatArrows(ctx, game, origin, time);
   drawBanner(ctx, game);
 }
 
@@ -157,8 +157,9 @@ function drawSkyDial(ctx, game, time) {
     ctx.fillStyle = Math.floor(time * 3) % 2 ? '#ff9a6a' : '#ffd0a0';
     ctx.fillText(`Dusk in ${Math.ceil(toDusk)}s`, cx + w / 2 - 14, y + 30);
   } else if (night) {
+    const left = Math.ceil(secondsToDawn(game.cycle));
     ctx.fillStyle = '#b9a6ff';
-    ctx.fillText('The Gloam walks', cx + w / 2 - 14, y + 30);
+    ctx.fillText(`Dawn in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, cx + w / 2 - 14, y + 30);
   }
   ctx.fillStyle = '#b8a888';
   ctx.font = `12px ${FONT.body}`;
@@ -272,8 +273,10 @@ function drawThreatArrows(ctx, game, origin, time) {
     const cx = VIEW.width / 2;
     const cy = VIEW.height / 2;
     const a = Math.atan2(sy - cy, sx - cx);
-    const edgeX = Math.max(30, Math.min(VIEW.width - 30, cx + Math.cos(a) * 2000));
-    const edgeY = Math.max(30, Math.min(VIEW.height - 30, cy + Math.sin(a) * 2000));
+    // Where the line from the centre toward the threat leaves the screen, kept a little inside the rim.
+    const reach = Math.min((cx - 34) / Math.max(1e-6, Math.abs(Math.cos(a))), (cy - 34) / Math.max(1e-6, Math.abs(Math.sin(a))));
+    const edgeX = cx + Math.cos(a) * reach;
+    const edgeY = cy + Math.sin(a) * reach;
     const k = Math.max(0.35, 1 - d / 1100);
     const pulse = 0.6 + Math.sin(time * 8 + c.x) * 0.4;
     ctx.save();

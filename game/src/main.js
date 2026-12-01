@@ -85,6 +85,9 @@ function render(dt) {
   if (!game.player.alive) drawDeath(ctx, game, time);
 }
 
+// A handle for play-testing from the browser console.
+window.hearthmoor = { get game() { return game; }, get mode() { return mode; } };
+
 const shot = params.get('shot');
 if (shot) {
   // Screenshot scenes: stage a real game state, run it for a moment, then hold the frame.
