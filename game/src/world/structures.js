@@ -6,6 +6,7 @@ export const STRUCTURE_KINDS = {
   wall: { name: 'Palisade', hp: 70, solid: true, light: 0 },
   spikes: { name: 'Thorn snare', hp: 5, solid: false, light: 0, damage: 18 },
   lantern: { name: 'Glow lantern', hp: 40, solid: true, light: 165 },
+  pyre: { name: 'Signal Pyre', hp: 160, solid: true, light: 270 },
 };
 
 export function createStructure(kind, tx, ty) {

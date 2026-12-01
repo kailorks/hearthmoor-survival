@@ -51,11 +51,13 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, dev
 mkdirSync(outDir, { recursive: true });
 for (const shot of shots) {
   await send('Page.navigate', { url: `http://127.0.0.1:${port}/${shot.query}` });
-  for (let i = 0; i < 100; i += 1) {
-    const r = await send('Runtime.evaluate', { expression: "document.body && document.body.dataset.ready === '1'", returnByValue: true });
-    if (r.result?.result?.value) break;
-    await new Promise((res) => setTimeout(res, 100));
+  let ready = false;
+  for (let i = 0; i < 150 && !ready; i += 1) {
+    const r = await send('Runtime.evaluate', { expression: "location.search === '" + shot.query + "' && document.body && document.body.dataset.ready === '1'", returnByValue: true });
+    ready = r.result?.result?.value === true;
+    if (!ready) await new Promise((res) => setTimeout(res, 100));
   }
+  if (!ready) throw new Error(`${shot.name}: the scene never signalled ready`);
   await new Promise((res) => setTimeout(res, 300));
   let quality = 92;
   let bytes;

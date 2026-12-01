@@ -21,6 +21,7 @@ export const ITEMS = {
   wall: { name: 'Palisade', kind: 'place', tint: '#86603a', places: 'wall' },
   spikes: { name: 'Thorn snare', kind: 'place', tint: '#6d7a3f', places: 'spikes' },
   lantern: { name: 'Glow lantern', kind: 'place', tint: '#9ff0de', places: 'lantern' },
+  pyre: { name: 'Signal Pyre', kind: 'place', tint: '#ffcf5a', places: 'pyre' },
 };
 
 export const BARE_HANDS = { name: 'Bare hands', damage: 5, chop: 1, mine: 0, reach: 40 };

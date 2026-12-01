@@ -2,6 +2,7 @@
 import { addItem } from '../systems/inventory.js';
 import { floatText, burst } from '../systems/feedback.js';
 import { itemName, ITEMS } from '../world/items.js';
+import { tallyAdd } from '../systems/quests.js';
 
 export function spawnDrop(game, id, count, x, y) {
   const a = Math.random() * Math.PI * 2;
@@ -34,6 +35,7 @@ export function updateDrops(game, dt, sound) {
         floatText(game.feedback, p.x, p.y - 26, `+${got} ${itemName(d.id)}`, ITEMS[d.id].tint === '#4b5866' ? '#b8c6d6' : '#fff3c4', 14);
         burst(game.feedback, d.x, d.y, ITEMS[d.id].tint, 4, 60, 0.3, 2);
         game.stats.gathered += got;
+        tallyAdd(game, 'gathered', d.id, got);
         sound('pickup');
       }
       d.count = left;

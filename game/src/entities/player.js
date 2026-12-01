@@ -9,6 +9,7 @@ import { strikePower } from '../world/resources.js';
 import { createInventory, selectedItem, consumeSelected, countItem, removeItem, addItem } from '../systems/inventory.js';
 import { damageCreature, strikeResource } from '../systems/combat.js';
 import { logEvent, floatText, sparks, burst } from '../systems/feedback.js';
+import { tallyAdd } from '../systems/quests.js';
 
 export function createPlayer(x, y) {
   return {
@@ -148,6 +149,7 @@ function useHeld(game, mouseWorld, sound) {
       }
       consumeSelected(p.inventory);
       game.stats.built += 1;
+      tallyAdd(game, 'built', t.places);
       burst(game.feedback, cx, cy, '#c9b28a', 10, 120, 0.5, 3, 200);
       logEvent(game.feedback, `Built a ${STRUCTURE_KINDS[t.places].name.toLowerCase()}`, '#ffd9a0');
       sound('build');

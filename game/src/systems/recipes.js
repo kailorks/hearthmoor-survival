@@ -12,6 +12,7 @@ export const RECIPES = [
   { id: 'bandage', makes: ['bandage', 1], needs: { fiber: 3, berries: 1 }, hint: 'Heals 30' },
   { id: 'lantern', makes: ['lantern', 1], needs: { stone: 2, glowcap: 2 }, hint: 'Light that never needs wood' },
   { id: 'cloak', makes: ['cloak', 1], needs: { hide: 2, fiber: 2 }, hint: 'Halves the night chill' },
+  { id: 'pyre', makes: ['pyre', 1], needs: { wood: 16, stone: 8, glowcap: 3, hide: 2 }, hint: 'Burn it one night: a boat will come' },
   { id: 'cookedmeat', makes: ['cookedmeat', 1], needs: { rawmeat: 1 }, nearFire: true, hint: 'Cook at a lit hearth' },
   { id: 'stew', makes: ['stew', 1], needs: { cookedmeat: 1, berries: 2, fiber: 1 }, nearFire: true, hint: 'Feeds, heals and warms' },
 ];

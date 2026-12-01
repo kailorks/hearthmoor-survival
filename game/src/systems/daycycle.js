@@ -63,5 +63,5 @@ export function secondsToDawn(cycle) {
 /** The ambient night colour, bluer as it deepens. */
 export function nightColour(cycle) {
   const d = darkness(cycle);
-  return `rgba(${Math.round(lerp(40, 8, d))}, ${Math.round(lerp(30, 12, d))}, ${Math.round(lerp(60, 38, d))}, ${(d * 0.86).toFixed(3)})`;
+  return `rgba(${Math.round(lerp(40, 8, d))}, ${Math.round(lerp(30, 12, d))}, ${Math.round(lerp(60, 38, d))}, ${(d * 0.8).toFixed(3)})`;
 }

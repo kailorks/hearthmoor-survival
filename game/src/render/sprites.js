@@ -453,6 +453,7 @@ export function drawStructure(ctx, s, x, y, time, ghost = false) {
   else if (s.kind === 'wall') drawPalisade(ctx, cx, cy);
   else if (s.kind === 'spikes') drawSnare(ctx, cx, cy);
   else if (s.kind === 'lantern') drawLantern(ctx, cx, cy, time);
+  else if (s.kind === 'pyre') drawPyre(ctx, cx, cy, time);
   ctx.restore();
 }
 
@@ -518,6 +519,29 @@ function drawSnare(ctx, x, y) {
     ctx.beginPath(); ctx.moveTo(px - 2, py); ctx.lineTo(px, py - 9); ctx.lineTo(px + 2, py); ctx.closePath();
     outlined(ctx, '#b9a77a', '#2a1d12', 1);
   }
+}
+
+/** A tall cone of split pine on a granite plinth, burning bright enough to be seen from the sea. */
+function drawPyre(ctx, x, y, time) {
+  shadow(ctx, x, y + 12, 22, 7, 0.35);
+  ctx.beginPath();
+  ctx.ellipse(x, y + 8, 20, 8, 0, 0, TAU);
+  outlined(ctx, '#8d877c', '#2e2b26', 2);
+  for (let i = 0; i < 7; i += 1) {
+    const a = -0.9 + (i / 6) * 1.8;
+    ctx.save();
+    ctx.translate(x + Math.sin(a) * 12, y + 6);
+    ctx.rotate(a * 0.55);
+    ctx.fillStyle = i % 2 ? '#7a5030' : '#946338';
+    ctx.strokeStyle = '#2a1d12';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-2.5, -34, 5, 34);
+    ctx.strokeRect(-2.5, -34, 5, 34);
+    ctx.restore();
+  }
+  flame(ctx, x - 6, y - 26, 9, time + 0.7);
+  flame(ctx, x + 6, y - 26, 9, time + 1.9);
+  flame(ctx, x, y - 30, 14, time);
 }
 
 function drawLantern(ctx, x, y, time) {
@@ -620,6 +644,10 @@ export function drawItemIcon(ctx, id, x, y, size, time = 0) {
     case 'spikes':
       for (let i = 0; i < 4; i += 1) { ctx.beginPath(); const px = -10 + i * 6; ctx.moveTo(px, 8); ctx.lineTo(px + 3, -8); ctx.lineTo(px + 6, 8); ctx.closePath(); outlined(ctx, '#b9a77a', '#1b1a17', 1.2); }
       ctx.fillStyle = '#4e5a2c'; ctx.fillRect(-11, 6, 22, 3);
+      break;
+    case 'pyre':
+      for (let i = 0; i < 5; i += 1) { ctx.save(); ctx.translate(-8 + i * 4, 10); ctx.rotate(-0.4 + i * 0.2); ctx.fillStyle = '#8a5a30'; ctx.fillRect(-1.5, -16, 3, 16); ctx.restore(); }
+      flame(ctx, 0, -6, 7, time);
       break;
     case 'lantern':
       ctx.beginPath(); ctx.moveTo(-5, 10); ctx.lineTo(-4, -4); ctx.lineTo(4, -4); ctx.lineTo(5, 10); ctx.closePath(); outlined(ctx, '#8d877c', '#1b1a17', 1.5);

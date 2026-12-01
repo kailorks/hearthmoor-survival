@@ -7,6 +7,7 @@ import { RESOURCE_KINDS, rollYield, createResource } from '../world/resources.js
 import { STRUCTURE_KINDS } from '../world/structures.js';
 import { clearOccupant, addResource } from '../world/map.js';
 import { burst, floatText, logEvent } from './feedback.js';
+import { tallyAdd } from './quests.js';
 
 export function damageCreature(game, c, amount, fromX, fromY, sound) {
   const info = CREATURE_KINDS[c.kind];
@@ -37,6 +38,7 @@ export function killCreature(game, c, sound) {
   }
   burst(game.feedback, c.x, c.y, info.nocturnal ? '#6c4fd1' : '#c9b28a', 16, 200, 0.7, 3.5);
   game.stats.slain += 1;
+  tallyAdd(game, 'slain', c.kind);
   if (info.nocturnal) logEvent(game.feedback, `${info.name} unmade`, '#b9a6ff');
   else logEvent(game.feedback, `Hunted a ${info.name}`, '#f0c890');
   sound(info.nocturnal ? 'banish' : 'thud');

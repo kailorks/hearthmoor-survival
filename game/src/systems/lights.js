@@ -15,7 +15,7 @@ export function gatherLights(game, view) {
     if (radius <= 0) continue;
     const x = s.tx * TILE + TILE / 2;
     const y = s.ty * TILE + TILE / 2;
-    lights.push({ x, y, radius, colour: s.kind === 'lantern' ? '110, 235, 205' : '255, 120, 40', wards: true, flicker: s.kind === 'campfire', source: s });
+    lights.push({ x, y, radius, colour: s.kind === 'lantern' ? '110, 235, 205' : s.kind === 'pyre' ? '255, 170, 60' : '255, 120, 40', wards: true, flicker: s.kind !== 'lantern', source: s });
   }
   for (const r of game.map.resources) {
     const info = RESOURCE_KINDS[r.kind];

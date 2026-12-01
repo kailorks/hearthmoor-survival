@@ -17,6 +17,9 @@ note of music is drawn or synthesised by the game's own code.
   and every log you burn is one you cannot build with.
 - **Hold the night.** At dusk the Gloam hounds hunt in packs; they burn in warding light and circle its edge.
   From the second night the Barrowmaw comes, shrugging off light and smashing palisades.
+- **Win your way off the island.** Follow the Warden's charge, a chain of ten objectives from your first pine log to
+  felling a Barrowmaw, then raise the **Signal Pyre** and keep it burning through one night: a boat comes at dawn.
+  Or simply outlast seven nights.
 - A full day-night cycle with golden dusks, moonlit nights, rain squalls with lightning and drifting moor mist,
   off-screen threat arrows, a self-revealing chart and a camera that leans toward danger.
 

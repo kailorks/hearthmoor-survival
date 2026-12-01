@@ -11,12 +11,15 @@ import { drawItemIcon, flame } from './sprites.js';
 import { drawMinimap } from './minimap.js';
 import { drawCraftPanel } from './craftPanel.js';
 import { panel, outlinedText, FONT } from './hudStyle.js';
+import { visibleQuests, NIGHTS_TO_SURVIVE } from '../systems/quests.js';
 
 const TAU = Math.PI * 2;
 
 export function drawHud(ctx, game, mouse, origin, time) {
   drawTargetInfo(ctx, game, origin, mouse);
+  drawCreatureTags(ctx, game, origin, mouse);
   drawVitals(ctx, game, time);
+  if (!game.ui.hideHints || game.time > 70) drawObjectives(ctx, game, time);
   drawSkyDial(ctx, game, time);
   if (!game.ui.craftOpen) drawMinimap(ctx, game, VIEW.width - 176, 16, 160, time);
   drawHotbar(ctx, game, time);
@@ -31,43 +34,83 @@ export function drawHud(ctx, game, mouse, origin, time) {
 
 function drawVitals(ctx, game, time) {
   const p = game.player;
-  const x = 16;
-  const y = 16;
-  panel(ctx, x, y, 262, 132);
+  const x = 14;
+  const y = 14;
+  panel(ctx, x, y, 300, 156);
   const rows = [
     ['Health', p.health, PLAYER.maxHealth, COLORS.health, drawHeart],
     ['Hunger', p.hunger, PLAYER.maxHunger, COLORS.hunger, drawBowl],
-    ['Warmth', p.warmth, PLAYER.maxWarmth, COLORS.warmth, (c, ix, iy) => flame(c, ix, iy + 5, 5, time)],
+    ['Warmth', p.warmth, PLAYER.maxWarmth, COLORS.warmth, (c, ix, iy) => flame(c, ix, iy + 6, 6, time)],
     ['Stamina', p.stamina, PLAYER.staminaMax, COLORS.stamina, drawBoot],
   ];
   rows.forEach(([label, value, max, colour, icon], i) => {
-    const ry = y + 16 + i * 28;
+    const ry = y + 16 + i * 34;
     const low = value / max < 0.25;
     const blink = low && Math.floor(time * 4) % 2 === 0;
-    icon(ctx, x + 22, ry + 9);
-    ctx.font = `bold 12px ${FONT.body}`;
+    ctx.save();
+    ctx.translate(x + 24, ry + 12);
+    ctx.scale(1.35, 1.35);
+    icon(ctx, 0, 0);
+    ctx.restore();
+    ctx.font = `bold 15px ${FONT.body}`;
     ctx.textAlign = 'left';
     ctx.fillStyle = blink ? '#ff8a7a' : '#efe2c2';
-    ctx.fillText(label.toUpperCase(), x + 40, ry + 6);
+    ctx.fillText(label.toUpperCase(), x + 46, ry + 8);
     ctx.textAlign = 'right';
-    ctx.fillText(`${Math.ceil(value)}`, x + 248, ry + 6);
+    ctx.fillText(`${Math.ceil(value)}`, x + 286, ry + 8);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-    ctx.fillRect(x + 40, ry + 10, 208, 8);
+    ctx.fillRect(x + 46, ry + 13, 240, 11);
     ctx.fillStyle = colour;
-    ctx.fillRect(x + 40, ry + 10, 208 * Math.max(0, value / max), 8);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.fillRect(x + 40, ry + 10, 208 * Math.max(0, value / max), 3);
+    ctx.fillRect(x + 46, ry + 13, 240 * Math.max(0, value / max), 11);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.fillRect(x + 46, ry + 13, 240 * Math.max(0, value / max), 4);
   });
   ctx.textAlign = 'left';
+  ctx.font = `bold 12px ${FONT.body}`;
   if (p.nearFire) {
-    ctx.font = `11px ${FONT.body}`;
     ctx.fillStyle = '#ffc07a';
-    ctx.fillText('Warming by the hearth', x + 14, y + 152);
+    ctx.fillText('Warming by the hearth', x + 14, y + 172);
   } else if (p.wearing === 'cloak') {
-    ctx.font = `11px ${FONT.body}`;
     ctx.fillStyle = '#d9b48a';
-    ctx.fillText('Hide cloak: chill halved', x + 14, y + 152);
+    ctx.fillText('Hide cloak: chill halved', x + 14, y + 172);
   }
+}
+
+// ------------------------------------------------------------- objectives
+
+/** The Warden's charge: the current objective, the one just met and the next ones, and the nights left. */
+function drawObjectives(ctx, game, time) {
+  const x = 14;
+  const y = 196;
+  const list = visibleQuests(game);
+  const h = 40 + list.length * 22;
+  panel(ctx, x, y, 300, h, 0.8);
+  ctx.textAlign = 'left';
+  ctx.font = `bold 16px ${FONT.title}`;
+  ctx.fillStyle = '#ffd9a0';
+  ctx.fillText("The Warden's charge", x + 14, y + 24);
+  ctx.textAlign = 'right';
+  ctx.font = `bold 13px ${FONT.body}`;
+  ctx.fillStyle = '#b9a6ff';
+  ctx.fillText(`Night ${Math.min(NIGHTS_TO_SURVIVE, game.tally.nights + 1)} of ${NIGHTS_TO_SURVIVE}`, x + 286, y + 23);
+  ctx.textAlign = 'left';
+  list.forEach((q, i) => {
+    const ry = y + 46 + i * 22;
+    const glow = q.done && game.quests.flash > 0 && i === 0;
+    ctx.strokeStyle = q.done ? '#9ee08a' : q.current ? '#ffd98a' : 'rgba(239, 226, 194, 0.4)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 16, ry - 11, 12, 12);
+    if (q.done) {
+      ctx.beginPath();
+      ctx.moveTo(x + 18, ry - 5);
+      ctx.lineTo(x + 21.5, ry - 1.5);
+      ctx.lineTo(x + 27, ry - 10);
+      ctx.stroke();
+    }
+    ctx.font = `${q.current ? 'bold ' : ''}14px ${FONT.body}`;
+    ctx.fillStyle = glow ? '#e8ffd0' : q.done ? 'rgba(200, 224, 170, 0.75)' : q.current ? '#fff3c4' : 'rgba(239, 226, 194, 0.55)';
+    ctx.fillText(q.text, x + 38, ry);
+  });
 }
 
 function drawHeart(ctx, x, y) {
@@ -170,7 +213,7 @@ function drawSkyDial(ctx, game, time) {
 // ------------------------------------------------------------- hotbar
 
 export function hotbarLayout() {
-  const size = 50;
+  const size = 56;
   const gap = 6;
   const width = HOTBAR_SLOTS * (size + gap) - gap;
   return { x: (VIEW.width - width) / 2, y: VIEW.height - size - 16, size, gap, width };
@@ -188,14 +231,14 @@ function drawHotbar(ctx, game, time) {
     ctx.strokeStyle = selected ? '#ffd98a' : 'rgba(201, 165, 74, 0.35)';
     ctx.lineWidth = selected ? 3 : 1;
     ctx.strokeRect(sx + 0.5, y + 0.5, size - 1, size - 1);
-    ctx.font = `10px ${FONT.body}`;
+    ctx.font = `11px ${FONT.body}`;
     ctx.fillStyle = 'rgba(239, 226, 194, 0.55)';
     ctx.textAlign = 'left';
     ctx.fillText(String((i + 1) % 10), sx + 4, y + 12);
     if (!slot) return;
-    drawItemIcon(ctx, slot.id, sx + size / 2, y + size / 2 + 1, 32, time);
+    drawItemIcon(ctx, slot.id, sx + size / 2, y + size / 2 + 1, 38, time);
     if (slot.count > 1) {
-      ctx.font = `bold 13px ${FONT.body}`;
+      ctx.font = `bold 15px ${FONT.body}`;
       ctx.textAlign = 'right';
       outlinedText(ctx, String(slot.count), sx + size - 4, y + size - 5, '#ffffff', 'rgba(0,0,0,0.9)', 3);
     }
@@ -221,13 +264,13 @@ function drawHotbar(ctx, game, time) {
 function drawLog(ctx, game) {
   const x = 18;
   const y = VIEW.height - 30;
-  ctx.font = `13px ${FONT.body}`;
+  ctx.font = `14px ${FONT.body}`;
   ctx.textAlign = 'left';
   game.feedback.log.forEach((entry, i) => {
     const alpha = Math.max(0, Math.min(1, 1 - (entry.age - 7) / 3)) * (1 - i * 0.12);
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    outlinedText(ctx, entry.text, x, y - i * 19, entry.colour, 'rgba(10, 8, 6, 0.85)', 3);
+    outlinedText(ctx, entry.text, x, y - i * 20, entry.colour, 'rgba(10, 8, 6, 0.85)', 3);
   });
   ctx.globalAlpha = 1;
 }
@@ -235,9 +278,9 @@ function drawLog(ctx, game) {
 function drawHints(ctx, game) {
   if (game.time > 70 || game.ui.craftOpen || game.ui.hideHints) return;
   const lines = ['WASD move · Shift sprint · Space roll', 'Left-click: strike, gather, build', 'Right-click or E: eat, tend hearth · Tab: craft'];
-  const x = 18;
-  const y = 190;
-  panel(ctx, x - 4, y - 18, 290, lines.length * 19 + 14, 0.65);
+  const x = VIEW.width / 2 - 150;
+  const y = 118;
+  panel(ctx, x - 4, y - 18, 308, lines.length * 19 + 14, 0.65);
   ctx.font = `12px ${FONT.body}`;
   ctx.fillStyle = '#e4d6b4';
   lines.forEach((line, i) => ctx.fillText(line, x + 8, y + i * 19));
@@ -316,5 +359,31 @@ function drawTargetInfo(ctx, game, origin, mouse) {
   ctx.font = `bold 12px ${FONT.body}`;
   ctx.textAlign = 'center';
   outlinedText(ctx, label, x + size / 2, y - 30, t.valid ? '#fff3c4' : '#b8a888', 'rgba(10, 8, 6, 0.85)', 3);
+  ctx.textAlign = 'left';
+}
+
+/** Name tags over creatures: the one under the cursor, and every hostile close enough to matter. */
+function drawCreatureTags(ctx, game, origin, mouse) {
+  const p = game.player;
+  const mx = origin.x + mouse.x / ZOOM;
+  const my = origin.y + mouse.y / ZOOM;
+  ctx.textAlign = 'center';
+  for (const c of game.creatures) {
+    if (!c.alive || c.fade > 0.5) continue;
+    const info = CREATURE_KINDS[c.kind];
+    const hostile = info.nocturnal || (c.kind === 'boar' && c.angry);
+    const hovered = Math.hypot(c.x - mx, c.y - my) < c.radius + 12;
+    const close = hostile && Math.hypot(c.x - p.x, c.y - p.y) < 340;
+    if (!hovered && !close) continue;
+    const sx = (c.x - origin.x) * ZOOM;
+    const sy = (c.y - origin.y - c.radius) * ZOOM - (c.kind === 'maw' ? 58 : 34);
+    ctx.font = `bold 13px ${FONT.body}`;
+    const colour = c.kind === 'maw' ? '#ffb08a' : hostile ? '#d4c2ff' : '#f0dcb0';
+    outlinedText(ctx, info.name, sx, sy, colour, 'rgba(10, 8, 6, 0.9)', 4);
+    if (hostile && (c.state === 'hunt' || c.state === 'charge')) {
+      ctx.font = `bold 18px ${FONT.title}`;
+      outlinedText(ctx, '!', sx + ctx.measureText(info.name).width / 2 + 16, sy + 1, '#ff7a5a', 'rgba(10, 8, 6, 0.9)', 4);
+    }
+  }
   ctx.textAlign = 'left';
 }

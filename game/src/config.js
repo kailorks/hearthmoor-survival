@@ -1,8 +1,8 @@
 // Tuning for Hearthmoor: every number a designer would want to turn lives here.
 
 export const VIEW = { width: 1280, height: 720 };
-/** The world is drawn 1.5x: the camera sees this many world pixels. */
-export const ZOOM = 1.5;
+/** The world is drawn 1.75x: the camera sees this many world pixels. */
+export const ZOOM = 1.75;
 export const WORLD_VIEW = { width: VIEW.width / ZOOM, height: VIEW.height / ZOOM };
 export const TILE = 32;
 export const WORLD_TILES = 144;

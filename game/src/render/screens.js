@@ -50,6 +50,26 @@ export function drawPause(ctx) {
   ctx.textAlign = 'left';
 }
 
+export function drawVictory(ctx, game, time) {
+  const k = Math.min(1, game.wonTimer / 2);
+  ctx.fillStyle = `rgba(40, 24, 8, ${0.55 * k})`;
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+  if (k < 0.5) return;
+  const cx = VIEW.width / 2;
+  ctx.globalAlpha = Math.min(1, (k - 0.5) * 2);
+  ctx.textAlign = 'center';
+  flame(ctx, cx, 150, 14, time);
+  ctx.font = `bold 56px ${FONT.title}`;
+  outlinedText(ctx, 'You outlasted the Gloam', cx, 240, '#ffd9a0', 'rgba(20, 10, 4, 0.95)', 8);
+  ctx.font = `italic 20px ${FONT.title}`;
+  outlinedText(ctx, `${game.cycle.day - 1} days on Hearthmoor · ${game.stats.slain} slain · ${game.stats.built} built`, cx, 284, '#efe2c2');
+  ctx.font = `bold 20px ${FONT.title}`;
+  ctx.globalAlpha *= 0.6 + Math.sin(time * 3) * 0.4;
+  outlinedText(ctx, 'Click or press R to keep a new watch', cx, 360, '#ffd9a0');
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
+}
+
 export function drawDeath(ctx, game, time) {
   const k = Math.min(1, game.deathTimer / 1.5);
   ctx.fillStyle = `rgba(14, 8, 24, ${0.7 * k})`;

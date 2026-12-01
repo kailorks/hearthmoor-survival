@@ -22,6 +22,7 @@ import { recipeAt, craftLayout } from './render/craftPanel.js';
 import { hotbarLayout } from './render/hud.js';
 import { revealAround } from './render/minimap.js';
 import { ITEMS } from './world/items.js';
+import { createTally, tallyAdd, createQuestLog, updateQuests } from './systems/quests.js';
 
 export function newGame(seed) {
   const map = createMap(seed);
@@ -46,6 +47,10 @@ export function newGame(seed) {
     explored: new Uint8Array(map.size * map.size),
     exploredCount: 0,
     stats: { slain: 0, built: 0, crafted: 0, gathered: 0 },
+    tally: createTally(),
+    quests: createQuestLog(),
+    won: false,
+    wonTimer: 0,
     ui: { craftOpen: false, hideHints: false },
     lights: [],
   };
@@ -83,6 +88,8 @@ export function stepGame(game, input, dt, sound) {
     setTimeout(() => sound('howl'), 1600);
   }
   if (game.cycle.justRose) {
+    if (p.alive) game.tally.nights += 1;
+    if (game.map.structures.some((s) => s.alive && s.kind === 'pyre')) game.tally.pyreDawns += 1;
     showBanner(game.feedback, `Dawn · Day ${game.cycle.day}`, 'The Gloam unravels in the light.', '#ffd9a0');
     sound('dawn');
   }
@@ -113,6 +120,8 @@ export function stepGame(game, input, dt, sound) {
   updateSpawner(game, lights, dt);
   updateCamera(game.camera, p, input.mouse, nearestThreat(game), dt);
   updateFeedback(game.feedback, dt);
+  if (p.alive) updateQuests(game, dt, sound);
+  if (game.won) game.wonTimer += dt;
 
   if (game.night && Math.random() < dt * 0.05) sound('howl');
   game.revealTimer -= dt;
@@ -149,6 +158,7 @@ function tryCraft(game, recipe, sound) {
   }
   craft(recipe, game.player.inventory);
   game.stats.crafted += 1;
+  tallyAdd(game, 'crafted', recipe.id);
   logEvent(game.feedback, `Crafted ${ITEMS[recipe.makes[0]].name.toLowerCase()}`, '#cfe8a0');
   sound('craft');
 }

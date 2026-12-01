@@ -5,7 +5,7 @@ import { createAudio } from './core/audio.js';
 import { newGame, stepGame } from './game.js';
 import { drawWorld } from './render/renderer.js';
 import { drawHud } from './render/hud.js';
-import { drawTitle, drawPause, drawDeath } from './render/screens.js';
+import { drawTitle, drawPause, drawDeath, drawVictory } from './render/screens.js';
 import { stageShot } from './shots.js';
 import { gatherLights } from './systems/lights.js';
 
@@ -74,7 +74,8 @@ function update(dt) {
   if (wasPressed(input, 'p', 'escape')) { mode = 'paused'; return; }
   stepGame(game, input, dt, sound);
   audio.update(game.night, game.weather.rain);
-  if (!game.player.alive && game.deathTimer > 1.5 && (input.mouse.leftPressed || wasPressed(input, 'r', 'enter'))) startWatch();
+  const over = (!game.player.alive && game.deathTimer > 1.5) || (game.won && game.wonTimer > 3);
+  if (over && (input.mouse.leftPressed || wasPressed(input, 'r', 'enter'))) startWatch();
 }
 
 function render(dt) {
@@ -83,6 +84,7 @@ function render(dt) {
   drawHud(ctx, game, input.mouse, origin, time);
   if (mode === 'paused') drawPause(ctx);
   if (!game.player.alive) drawDeath(ctx, game, time);
+  else if (game.won) drawVictory(ctx, game, time);
 }
 
 // A handle for play-testing from the browser console.

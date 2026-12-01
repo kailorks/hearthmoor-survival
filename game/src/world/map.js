@@ -135,7 +135,7 @@ export function findSpawnPoint(map) {
         const tx = c + dx;
         const ty = c + dy;
         const tile = tileAt(map.terrain, tx, ty);
-        if ((tile === T.MOOR || tile === T.HEATH) && !occupantAt(map, tx, ty) && countNear(map, tx, ty, 'pine', 6) > 3) {
+        if ((tile === T.MOOR || tile === T.HEATH) && !occupantAt(map, tx, ty) && countNear(map, tx, ty, 'pine', 6) > 3 && countNear(map, tx, ty, 'boulder', 4) < 3) {
           return { x: tx * TILE + TILE / 2, y: ty * TILE + TILE / 2 };
         }
       }
