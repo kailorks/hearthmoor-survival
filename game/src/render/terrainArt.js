@@ -149,7 +149,8 @@ export function drawGround(ctx, map, origin, view) {
         chunk = paintChunk(map, cx, cy);
         cache.set(key, chunk);
       }
-      ctx.drawImage(chunk, cx * CHUNK_PX - origin.x, cy * CHUNK_PX - origin.y);
+      // One pixel of overlap hides the seam that scaling leaves between chunks.
+      ctx.drawImage(chunk, cx * CHUNK_PX - origin.x, cy * CHUNK_PX - origin.y, CHUNK_PX + 1, CHUNK_PX + 1);
     }
   }
 }

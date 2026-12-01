@@ -129,14 +129,14 @@ export function stageShot(name, seed) {
       run(game, fakeInput(mouse.x, mouse.y), 0.6);
       if (h1) { h1.x = p.x + 205; h1.y = p.y - 40; h1.facing = -1; }
       if (h2) { h2.x = p.x + 175; h2.y = p.y + 95; h2.facing = -1; }
-      if (maw) { maw.x = p.x - 255; maw.y = p.y + 95; maw.facing = 1; }
+      if (maw) { maw.x = p.x - 20; maw.y = p.y + 135; maw.facing = 1; }
       p.swing = 0.55; p.swingAngle = 0;
       floatText(game.feedback, p.x + 190, p.y - 70, '26', '#ffe9a8', 17);
       burst(game.feedback, p.x + 200, p.y - 45, '#8f6cf0', 10, 120, 0.6, 3);
       logEvent(game.feedback, 'Built a palisade', '#ffd9a0');
       logEvent(game.feedback, 'Gloam hound unmade', '#b9a6ff');
       logEvent(game.feedback, 'Fed the hearth a log', '#ffb36a');
-      logEvent(game.feedback, 'A Barrowmaw stirs in the north', '#ff9a6a');
+      logEvent(game.feedback, 'A Barrowmaw shoulders into the firelight', '#ff9a6a');
       mouse = { x: centre.x + 200, y: centre.y - 40 };
     } else {
       game.weather.kind = 'storm'; game.weather.rain = 1; game.weather.wind = 1; game.weather.timer = 200;
